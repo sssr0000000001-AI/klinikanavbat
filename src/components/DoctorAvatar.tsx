@@ -32,9 +32,9 @@ export function DoctorAvatar({
 
   const dimensions =
     size === "lg"
-      ? "h-16 w-16 text-xl",
+      ? "h-16 w-16 text-xl"
       : size === "sm"
-        ? "h-10 w-10 text-sm",
+        ? "h-10 w-10 text-sm"
         : "h-14 w-14 text-base";
 
   if (doctor.photo && !failed) {
