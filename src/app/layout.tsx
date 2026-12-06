@@ -37,6 +37,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
+      // The Telegram Web App script writes viewport variables onto <html>
+      // before React hydrates, so the first paint differs from the server HTML.
+      suppressHydrationWarning
       className={`${inter.variable} ${literata.variable} h-full antialiased`}
     >
       <body className="flex min-h-dvh flex-col">

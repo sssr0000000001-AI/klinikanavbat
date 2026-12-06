@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 const TONES = [
-  "bg-forest-soft text-forest-deep",
-  "bg-clay-soft text-clay",
-  "bg-gold-soft text-gold",
-  "bg-paper-deep text-ink-soft",
+  "from-forest-soft to-paper-deep text-forest-deep",
+  "from-clay-soft to-paper-deep text-clay",
+  "from-gold-soft to-paper-deep text-gold",
+  "from-paper-deep to-paper-card text-ink-soft",
 ];
 
 export function DoctorAvatar({
@@ -32,9 +32,9 @@ export function DoctorAvatar({
 
   const dimensions =
     size === "lg"
-      ? "h-16 w-16 text-xl"
+      ? "h-16 w-16 text-xl",
       : size === "sm"
-        ? "h-10 w-10 text-sm"
+        ? "h-10 w-10 text-sm",
         : "h-14 w-14 text-base";
 
   if (doctor.photo && !failed) {
@@ -54,8 +54,8 @@ export function DoctorAvatar({
       aria-hidden
       className={[
         dimensions,
+        "flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br font-display font-semibold tracking-[0.06em] ring-1 ring-line/80",
         tone,
-        "flex shrink-0 items-center justify-center rounded-2xl font-display font-semibold ring-1 ring-line",
       ].join(" ")}
     >
       {initials}

@@ -10,7 +10,7 @@ const SEED_DOCTORS = [
       "Oilaviy shifokor. 12 yillik tajriba. Ichki kasalliklar, davolash nazorati va profilaktik tekshiruvlar.",
     bioRu:
       "Семейный врач. 12 лет практики. Внутренние заболевания, контроль лечения и профилактические осмотры.",
-    photo: "/images/doctors/nilufar-karimova.png",
+    photo: null,
     room: "201-xona",
     workDays: [0, 1, 2, 3, 4, 5],
     slotMinutes: 30,
@@ -24,7 +24,7 @@ const SEED_DOCTORS = [
       "Tish shifokori. Og'riqli stomatologiya va estetik tiklash. Bolalar bilan ishlash tajribasi bor.",
     bioRu:
       "Стоматолог. Болевая стоматология и эстетическая реставрация. Имеет опыт работы с детьми.",
-    photo: "/images/doctors/jasur-ergashev.png",
+    photo: null,
     room: "105-xona",
     workDays: [1, 2, 3, 4, 5, 6],
     slotMinutes: 30,
@@ -38,7 +38,7 @@ const SEED_DOCTORS = [
       "Bolalar shifokori. Immun tizim, ortiqcha vazn va tez-tez bo'laydigan kasalliklar bo'yicha maslahat beradi.",
     bioRu:
       "Педиатр. Консультации по иммунитету, лишнему весу и часто повторяющимся заболеваниям.",
-    photo: "/images/doctors/kamola-yusupova.png",
+    photo: null,
     room: "302-xona",
     workDays: [0, 1, 2, 3, 4],
     slotMinutes: 30,
@@ -52,7 +52,7 @@ const SEED_DOCTORS = [
       "Dermatolog. Teri kasalliklari,allergiya va soch muammolarini davolash. Kosmetologik maslahat ham beradi.",
     bioRu:
       "Дерматолог. Лечение кожных заболеваний, аллергии и проблем с волосами. Также даёт косметологические консультации.",
-    photo: "/images/doctors/bobur-saidov.png",
+    photo: null,
     room: "210-xona",
     workDays: [0, 1, 2, 4, 5],
     slotMinutes: 30,
