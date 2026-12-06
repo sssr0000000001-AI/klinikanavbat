@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-paper: #fbf8f2;
+  --color-paper-deep: #f3ecdf;
+  --color-paper-card: #fffdf9;
+  --color-line: #e7decd;
+  --color-line-strong: #d5c8b0;
+
+  --color-ink: #1f1d19;
+  --color-ink-soft: #565149;
+  --color-ink-mute: #8b8579;
+
+  --color-forest: #2c5a48;
+  --color-forest-deep: #1e4235;
+  --color-forest-soft: #e3ede6;
+
+  --color-clay: #a95c37;
+  --color-clay-soft: #f7e9de;
+
+  --color-gold: #b98f2b;
+  --color-gold-soft: #f7eed8;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04";
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: var(--color-forest-soft);
+    color: var(--color-forest-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .grain {
+    position: relative;
+  }
+
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  .card {
+    background-color: var(--color-paper-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1px 2px rgba(31, 29, 25, 0.04), 0 12px 28px -22px rgba(31, 29, 25, 0.35);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+    transition: transform 140ms ease, background-color 140ms ease, color 140ms ease,
+      border-color 140ms ease, box-shadow 140ms ease;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--color-forest);
+    color: #fdfcf8;
+    box-shadow: 0 10px 22px -14px rgba(30, 66, 53, 0.9);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-forest-deep);
+  }
+
+  .btn-quiet {
+    background-color: transparent;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    background-color: var(--color-paper-deep);
+    color: var(--color-ink);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-paper-card);
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-ink-mute);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-forest);
+    box-shadow: 0 0 0 3px var(--color-forest-soft);
+  }
+
+  .field-error {
+    border-color: var(--color-clay);
+  }
+
+  .field-error:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px var(--color-clay-soft);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.4rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
