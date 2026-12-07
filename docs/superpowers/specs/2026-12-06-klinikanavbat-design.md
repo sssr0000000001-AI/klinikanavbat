@@ -46,6 +46,12 @@ sahifasini ochadi, ya'ni ikki xil booking interfeysi birga saqlanmaydi. /code NV
 buyrug'i orqali navbat holatini Telegram'da tekshirish mumkin. Webhook maxsus
 secret_token bilan himoyalangan.
 
+**Kalendar server hisoblanadi.** Kunlar ro'yxati klientda emas, /book sahifasi
+serverda hisoblanadi (getBookableDates): bugungi kun slotlari o'tib ketgan bo'lsa yoki
+kun to'liq band bo'lsa, u sana umuman ko'rsatilmaydi. Sababi oddiy: bemor dastlab
+ochganda bo'sh katak ko'rmasligi kerak, aks holda u o'ziga o'zi "vqt qolmadi" degan
+xatoni ko'radi va qaytib ketadi. Klient faqat server bergan sanalarni ko'rsatadi.
+
 ## Arxitektura
 
     src/

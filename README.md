@@ -1,17 +1,17 @@
 # KlinikaNavbat
 
-Kichik klinikalar uchun onlayn navbat. Bemor shifokorni tanlaydi, bo'sh vaqtni tanlaydi,
+Kichik klinika uchun onlayn navbat. Bemor shifokorni tanlaydi, bo'sh vaqtni tanlaydi,
 ism-familiya va telefon raqamini qoldiradi, darhol navbat kodini oladi. Klinikaning
-admin esa barcha navbatlarni bitta ro'yxatda ko'rib, holatini o'zgartiradi.
+administratori esa barcha navbatlarni bitta ro'yxatda ko'rib, holatini o'zgartiradi.
 
-## Imkoniyatlar
+## Nimani qiladi
 
-- Shifokorni tanlash: 4 ta shifokor, mutaxassisligi, xonasi va ish vaqti bilan
-- Vaqt tanlash: 09:00 dan 17:00 gacha, 30 daqiqalik slotlar, 14 kunlik oldinga ko'rish
+- Shifokorni tanlash: 4 ta shifokor, mutaxassisligi, xonasi va ish kunlari bilan
+- Vaqt tanlash: 09:00 dan 17:00 gacha, 30 daqiqalik slotlar, keyingi 14 kun
 - Telefon validatsiyasi: +998 formatida, operator kodi tekshiriladi
 - Navbat kodi: tasdiqlagach chiqadi, masalan NV-4821
-- Kod orqali tekshirish: bemor kodini kiritib holatini ko'radi
-- Admin paneli: sana, shifokor va holat bo'yicha filtr, statistika
+- Kod orqali tekshirish: bemor kodini kiritib navbat holatini ko'radi
+- Admin paneli: sana, shifokor va holat bo'yicha filtr, umumiy statistika
 - Holatni o'zgartirish: kutilmoqda, keldi, bekor qilindi, kelmadi
 - UZ va RU tillari, bitta tugma bilan almashadi
 - Telegram bot: Web App tugmasi orqali navbat olish, /code buyrug'i bilan tekshirish
@@ -27,7 +27,7 @@ admin esa barcha navbatlarni bitta ro'yxatda ko'rib, holatini o'zgartiradi.
 | Tekshiruv | Vitest |
 | Deploy | Vercel |
 
-## Lokal ishga tushirish
+## Tezkor ishga tushirish
 
 Node.js 20 yoki yangiroq kerak.
 
@@ -48,6 +48,7 @@ papkasida yaratadi va migratsiyalarni avtomatik qo'llaydi. Shifokorlarni qo'shis
     ADMIN_SESSION_SECRET=uzun-tasodifiy-matn
     DATABASE_URL=postgres://...        # faqat production uchun
     TELEGRAM_BOT_TOKEN=                # ixtiyoriy
+    TELEGRAM_WEBHOOK_SECRET=            # ixtiyoriy, lekin tavsiya qilinadi
     NEXT_PUBLIC_SITE_URL=https://...   # ixtiyoriy
 
 ## Admin paneli
@@ -58,9 +59,9 @@ Manzil: /admin
 | --- | --- |
 | admin | Klinika2026! |
 
-Bu demo hisob. Ishga tushirishdan oldin `ADMIN_PASSWORD` va `ADMIN_SESSION_SECRET`
-qiymatlarini Vercel muhitida almshtiring. Sessiya 12 soat davomida saqlanadi, cookie
-`httpOnly` va `sameSite=lax` belgisi bilan.
+Bu demo hisob. Repo ommaviy bo'lgani uchun parolni darhol almashtiring: Vercel
+muhitida `ADMIN_PASSWORD` va `ADMIN_SESSION_SECRET` ni o'z qiymatingizga o'zgartiring.
+Sessiya 12 soat davomida saqlanadi, cookie `httpOnly` va `sameSite=lax` belgisi bilan.
 
 ## Neon bilan ishlash
 
@@ -96,7 +97,7 @@ Migratsiyalarni bir marta production bazada ishga tushiring:
 ## Telegram bot
 
 1. @BotFather'da bot yarating va token oling.
-2. `.env` ga `TELEGRAM_BOT_TOKEN` va `TELEGRAM_WEBHOOK_SECRET` yozing.
+2. `.env` ga `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` va `NEXT_PUBLIC_SITE_URL` yozing.
 3. Deploy qilingandan keyin webhook'ni ro'yxatdan o'tkazing:
 
        npm run telegram:setup
@@ -126,37 +127,20 @@ bir slotga parallel so'rov yuborilganda faqat bitta yozuv qolishi tekshiriladi.
 
 Bir shifokorning bir vaqtga ikki bemor yozilmasligi ilova kodida emas, ma'lumotlar
 bazorasida qisman unique index orqali ta'minlanadi, chunki ikki odam bir vaqtda tugma
-bossa, ilova ichidagi tekshiruv (avval bo'shmi, keyin yoz) o'zgarish orasida uzilib
-qolishi mumkin. Baza esa bitta atomik qaror qabul qiladi, shuning uchun ikkinchi
-so'rov aniq xato oladi va foydalanuvchi boshqa vaqt tanlashi uchun qaytariladi.
-Bekor qilingan navbat slotni bo'shatadi, chunki index faqat bekor qilinmagan navbatlarni
-qamrab oladi.
+bossa ilova ichidagi "avval bo'shmi, keyin yoz" tekshiruvi o'zgarish orasida uzilib
+qolishi mumkin, baza esa bitta atomik qaror qabul qiladi. Prisma o'rniga Drizzle
+tanlandi, chunki bu yerda ikki jadval va bitta qisman index kerak edi va Drizzle shu
+SQL'ni PGlite ustida ham, Neon ustida ham ishlatishga imkon beradi, ya'ni lokal
+ishlab chiqarish bilan production bitta kod bilan yuradi. O'zbekistonda yozilish
+yili kechirilmaganligi uchun klinikadagi vaqt doimiy UTC+5 va shuning uchun timezone
+kutubxonasini umuman ishlatilmadi. Admin autentifikatsiyasi alohida foydalanuvchi
+jadvali emas, balki .env dagi `ADMIN_USERNAME` va `ADMIN_PASSWORD` dan olinadi, chunki
+kichik klinikaning bitta administratori bor va parolni o'zgartirish muhit
+o'zgaruvchisini almashtirish bilan bir xil qadam. Tilni alohida ilova qilish o'rniga
+bitta lug'at ishlatildi, chunki har bir matn ikkala tilda ham yozilgan va shifokor
+mutaxassisligi ham shu lug'at kaliti orqali tarjima qilinadi. Telegram bot uchun alohida
+booking oqimi yozilmadi, zero bot Web App tugmasi orqali ilovaning o'z /book sahifasini
+ochadi va shu bilan bitta qoidalar bazasi saqlanadi.
 
-Prisma o'rniga Drizzle tanlandi, chunki bu yerda ikki jadval va bitta qisman index
-kerak edi: Drizzle shuni bir necha qatorda aniq SQL sifatida ko'rsatadi va xuddi shu
-SQL'ni PGlite ustida ham, Neon ustida ham ishlatish mumkin, ya'ni lokal ishlab
-chiqarish va production bitta kod bilan yuradi. Bundan tashqari, PGlite ilovaga
-qo'shimcha Postgres o'rnatmasdan ishlaydi, bu esa ko'chirishni osonlashtiradi.
-
-O'zbekistonda yozilish yili kechirilmaganligi uchun klinikadagi vaqt doimiy UTC+5,
-shuning uchun timezone kutubxonasini umuman ishlatilmadi: sana va slot alohida
-ustunlarda saqlanadi, tekshiruv esa oddiy arifmetika bilan bajariladi. Bu qaror kodni
-sodda qoldiradi va kelgida boshqa davlatga ko'chirilganda faqat bitta joyni
-o'zgartirishni talab qiladi.
-
-Admin autentifikatsiyasi alohida foydalanuvchi jadvali emas, balki .env dagi
-ADMIN_USERNAME va ADMIN_PASSWORD o'zgaruvchilaridan olinadi: kichik klinikaning bitta
-administratori bor, parolni qayta o'zgartirish esa muhitat o'zgaruvchisini
-almashtirish bilan bir xil qadam. Sessiya cookie'si HMAC imzosi bilan himoyalangan va
-httpOnly, shuning uchun brauzer skripti uni o'qiy olmaydi.
-
-Tilni alohida ilova qilish o'rniga bitta lug'at va bitta kalit joyi ishlatildi: har bir
-matn ikkala tilda ham yozilgan, til esa cookie'da saqlanadi va o'zgarish sahifani
-qayta yuklamaydi. Shifokor mutaxassisligi ham shu usulda saqlanadi, shuning uchun
-ma'lumotlar bazasida qattiq matnlar yo'q, kalit bor. Rus tilidagi matnlar kirillcha
-shriftni ham qo'llab-quvvatlaydi, aks holda sarlavha boshqa shriftga o'tib ketardi.
-
-Telegram bot uchun alohida booking oqimi yozilmadi. Bot Web App tugmasi orqali
-ilovaning o'z /book sahifasini ochadi, shuning uchun bitta qoidalar bazasi va bitta
-arzonlik saqlanadi; /code buyrug'i esa mavjud navbatni topish uchun xuddi shu
-service'ni qayta ishlatadi.
+Batafsil texnik qarorlar:
+[docs/superpowers/specs/2026-12-06-klinikanavbat-design.md](docs/superpowers/specs/2026-12-06-klinikanavbat-design.md)
