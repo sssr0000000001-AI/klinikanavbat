@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -26,7 +26,13 @@ import type { BookedAppointment, Doctor, SlotState } from "@/lib/types";
 
 type Step = 1 | 2 | 3 | 4;
 
-export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
+export function BookingWizard({
+  doctors,
+  bookableDates,
+}: {
+  doctors: Doctor[];
+  bookableDates?: Record<string, string[]>;
+}) {
   const { t, locale, specialty } = useI18n();
   const searchParams = useSearchParams();
   const source = searchParams.get("source") === "telegram" ? "telegram" : "web";
@@ -35,8 +41,9 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
   const [doctorId, setDoctorId] = useState<string | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [slots, setSlots] = useState<SlotState[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  /** Slot grids are cached per doctor and day, so going back and forth is instant. */
+  const [slotCache, setSlotCache] = useState<Record<string, SlotState[]>>({});
+  const [refreshToken, setRefreshToken] = useState(0);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+998 ");
   const [note, setNote] = useState("");
@@ -53,6 +60,11 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
 
   const dates = useMemo(() => {
     if (!doctor) return [];
+
+    // The server already knows which days still have a free slot.
+    const fromServer = bookableDates?.[doctor.id];
+    if (fromServer) return fromServer;
+
     const today = nowAtClinic().date;
     const list: string[] = [];
     for (let offset = 0; offset < 14; offset += 1) {
@@ -60,35 +72,42 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
       if (isWorkday(day, doctor.workDays)) list.push(day);
     }
     return list;
-  }, [doctor]);
+  }, [doctor, bookableDates]);
+
+  // The first bookable day is the default. It is derived instead of stored,
+  // so no effect has to push it into state.
+  const activeDate = date || dates[0] || "";
+  const slotKey = doctorId && activeDate ? `${doctorId}|${activeDate}` : "";
+  const slots = slotKey ? (slotCache[slotKey] ?? null) : null;
+  const loadingSlots = slotKey !== "" && slots === null;
+  const slotList = slots ?? [];
 
   useEffect(() => {
-    if (!date && dates.length > 0) setDate(dates[0]);
-  }, [dates, date]);
+    if (!slotKey || !doctorId || !activeDate) return;
 
-  const loadSlots = useCallback(async () => {
-    if (!doctorId || !date) return;
-    setLoadingSlots(true);
-    try {
-      const response = await fetch(
-        "/api/availability?doctorId=" +
-          encodeURIComponent(doctorId) +
-          "&date=" +
-          encodeURIComponent(date),
-        { cache: "no-store" },
-      );
-      const data = await response.json();
-      setSlots(Array.isArray(data.slots) ? data.slots : []);
-    } catch {
-      setSlots([]);
-    } finally {
-      setLoadingSlots(false);
-    }
-  }, [doctorId, date]);
+    let active = true;
+    const query =
+      "/api/availability?doctorId=" +
+      encodeURIComponent(doctorId) +
+      "&date=" +
+      encodeURIComponent(activeDate);
 
-  useEffect(() => {
-    void loadSlots();
-  }, [loadSlots]);
+    fetch(query, { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { slots?: SlotState[] }) => {
+        if (!active) return;
+        const next = Array.isArray(data.slots) ? data.slots : [];
+        setSlotCache((prev) => ({ ...prev, [slotKey]: next }));
+      })
+      .catch(() => {
+        if (!active) return;
+        setSlotCache((prev) => ({ ...prev, [slotKey]: [] }));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slotKey, doctorId, activeDate, refreshToken]);
 
   function pickDoctor(next: Doctor) {
     setDoctorId(next.id);
@@ -119,7 +138,7 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
       return;
     }
 
-    if (!doctorId || !date || !time) return;
+    if (!doctorId || !activeDate || !time) return;
 
     setSubmitting(true);
     try {
@@ -128,7 +147,7 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           doctorId,
-          date,
+          date: activeDate,
           time,
           name: name.trim(),
           phone: parsed.value,
@@ -143,7 +162,13 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
           setFormError("slotBusy");
           setTime("");
           setStep(2);
-          void loadSlots();
+          // Somebody took the slot first: drop the stale grid and reload it.
+          setSlotCache((prev) => {
+            const next = { ...prev };
+            delete next[slotKey];
+            return next;
+          });
+          setRefreshToken((token) => token + 1);
         } else if (data?.error === "slot_past") {
           setFormError("slotPast");
         } else {
@@ -262,7 +287,7 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
             <div className="flex gap-2 snap-x snap-mandatory">
               {dates.map((day) => {
                 const parts = formatDateWithWeekday(day, locale);
-                const active = day === date;
+                const active = day === activeDate;
                 const today = day === nowAtClinic().date;
                 return (
                   <button
@@ -295,11 +320,9 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t("error.load")}
               </div>
-            ) : slots.every((slot) => !slot.available) ? (
-              <p className="card p-5 text-sm text-ink-soft">{t("slots.empty")}</p>
-            ) : (
+            ) : slotList.some((slot) => slot.available) ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {slots.map((slot) => {
+                {slotList.map((slot) => {
                   const active = slot.time === time;
                   return (
                     <button
@@ -321,12 +344,14 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
                   );
                 })}
               </div>
+            ) : (
+              <p className="card p-5 text-sm text-ink-soft">{t("slots.empty")}</p>
             )}
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-1">
             <p className="text-sm text-ink-soft">
-              {date ? formatDateLong(date, locale) : ""}
+              {activeDate ? formatDateLong(activeDate, locale) : ""}
               {time ? " · " + time : ""}
             </p>
             <button
@@ -346,7 +371,7 @@ export function BookingWizard({ doctors }: { doctors: Doctor[] }) {
           <div>
             <h2 className="font-display text-2xl font-semibold">{t("steps.details")}</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              {doctor.name} · {formatDateLong(date, locale)} · {time}
+              {doctor.name} · {formatDateLong(activeDate, locale)} · {time}
             </p>
           </div>
 

@@ -3,10 +3,12 @@ import { z } from "zod";
 import { appointments, doctors, type AppointmentStatus } from "@/db/schema";
 import { getDb } from "@/lib/db";
 import {
+  addDays,
   DAY_END_MINUTES,
   DAY_START_MINUTES,
   isSlotInPast,
   isWorkday,
+  nowAtClinic,
   slotTimes,
   timeToMinutes,
 } from "@/lib/clinic";
@@ -93,37 +95,35 @@ export async function getAvailability(doctorId: string, date: string): Promise<S
   });
 }
 
+/**
+ * Days a patient can actually book: the doctor works that day, the day still
+ * has a slot in the future, and at least one slot is free. A day whose slots
+ * have all passed (today, late in the evening) is left out, otherwise the
+ * patient opens the calendar and sees nothing but a dead end.
+ */
 export async function getBookableDates(doctorId: string, days = 14): Promise<string[]> {
   const doctor = await getDoctor(doctorId);
   if (!doctor) return [];
-  const db = await getDb();
-  const from = new Date(Date.now() + 5 * 60 * 60 * 1000);
-  const start = `${from.getUTCFullYear()}-${String(from.getUTCMonth() + 1).padStart(2, "0")}-${String(
-    from.getUTCDate(),
-  ).padStart(2, "0")}`;
 
+  const db = await getDb();
   const booked = await db
-    .select({ date: appointments.slotDate })
+    .select({ date: appointments.slotDate, time: appointments.slotStart })
     .from(appointments)
     .where(and(eq(appointments.doctorId, doctorId), ne(appointments.status, "cancelled")));
 
-  const bookedByDate = new Map<string, number>();
-  for (const row of booked) bookedByDate.set(row.date, (bookedByDate.get(row.date) ?? 0) + 1);
+  const taken = new Set(booked.map((row) => `${row.date}|${row.time.slice(0, 5)}`));
+  const slots = slotTimes(doctor.slotMinutes);
+  const today = nowAtClinic().date;
 
   const result: string[] = [];
-  for (let i = 0; i < days; i += 1) {
-    const date = new Date(Date.UTC(
-      Number(start.slice(0, 4)),
-      Number(start.slice(5, 7)) - 1,
-      Number(start.slice(8, 10)) + i,
-    ));
-    const iso = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(
-      date.getUTCDate(),
-    ).padStart(2, "0")}`;
-    if (!isWorkday(iso, doctor.workDays)) continue;
-    const total = slotTimes(doctor.slotMinutes).length;
-    if ((bookedByDate.get(iso) ?? 0) >= total) continue;
-    result.push(iso);
+  for (let offset = 0; offset < days; offset += 1) {
+    const date = addDays(today, offset);
+    if (!isWorkday(date, doctor.workDays)) continue;
+
+    const hasOpenSlot = slots.some(
+      (time) => !isSlotInPast(date, time) && !taken.has(`${date}|${time}`),
+    );
+    if (hasOpenSlot) result.push(date);
   }
   return result;
 }
