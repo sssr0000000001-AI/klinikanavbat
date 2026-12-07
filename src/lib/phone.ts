@@ -4,7 +4,6 @@
  * normalise everything to E.164 before it reaches the database.
  */
 const OPERATOR_CODES = ["33", "88", "90", "91", "93", "94", "95", "97", "98", "99"];
-const FULL = /^\+998(33|88|90|91|93|94|95|97|98|99)\d{7}$/;
 
 export type PhoneResult =
   | { ok: true; value: string }

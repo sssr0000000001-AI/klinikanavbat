@@ -41,3 +41,6 @@ next-env.d.ts
 
 # embedded postgres used for local development
 /.data
+
+# local preview server log
+/.preview.log
