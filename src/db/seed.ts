@@ -49,7 +49,7 @@ const SEED_DOCTORS = [
     name: "Bobur Saidov",
     specialtyKey: "dermatology",
     bioUz:
-      "Dermatolog. Teri kasalliklari,allergiya va soch muammolarini davolash. Kosmetologik maslahat ham beradi.",
+      "Dermatolog. Teri kasalliklari, allergiya va soch muammolarini davolash. Kosmetologik maslahat ham beradi.",
     bioRu:
       "Дерматолог. Лечение кожных заболеваний, аллергии и проблем с волосами. Также даёт косметологические консультации.",
     photo: null,

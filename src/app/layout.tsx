@@ -14,7 +14,7 @@ const inter = Inter({
 
 const literata = Literata({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-fraunces",
+  variable: "--font-literata",
   display: "swap",
 });
 
