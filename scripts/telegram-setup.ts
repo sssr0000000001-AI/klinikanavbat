@@ -1,12 +1,12 @@
-const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-const site = (
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-  process.env.SITE_URL?.trim() ||
-  "https://example.vercel.app"
-).replace(/\/+$/, "");
-const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
-
 async function main() {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const site = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.SITE_URL?.trim() ||
+    "https://example.vercel.app"
+  ).replace(/\/+$/, "");
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+
   if (!token) {
     console.error("TELEGRAM_BOT_TOKEN is not set.");
     process.exit(1);
@@ -24,7 +24,7 @@ async function main() {
     }),
   });
 
-  const body = await response.json();
+  const body = (await response.json()) as { ok?: boolean; description?: string };
   console.log(JSON.stringify(body, null, 2));
 
   if (!body.ok) {

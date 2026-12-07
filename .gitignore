@@ -44,3 +44,4 @@ next-env.d.ts
 
 # local preview server log
 /.preview.log
+.env*
