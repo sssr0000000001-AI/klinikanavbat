@@ -4,6 +4,17 @@ Kichik klinika uchun onlayn navbat. Bemor shifokorni tanlaydi, bo'sh vaqtni tanl
 ism-familiya va telefon raqamini qoldiradi, darhol navbat kodini oladi. Klinikaning
 administratori esa barcha navbatlarni bitta ro'yxatda ko'rib, holatini o'zgartiradi.
 
+## Ishga tushirilgan holat
+
+| Nima | Manzil |
+| --- | --- |
+| Ilova | https://klinikanavbat.vercel.app |
+| Admin paneli | https://klinikanavbat.vercel.app/admin |
+| Repo | https://github.com/sssr0000000001-AI/klinikanavbat |
+
+Ma'lumotlar bazasi Vercel orqali o'rnatilgan Neon (free tier). Migratsiyalar va
+shifokorlar seed'i bajarilgan, shuning uchun ilova darhol ishlaydi.
+
 ## Nimani qiladi
 
 - Shifokorni tanlash: 4 ta shifokor, mutaxassisligi, xonasi va ish kunlari bilan
@@ -65,14 +76,17 @@ Sessiya 12 soat davomida saqlanadi, cookie `httpOnly` va `sameSite=lax` belgisi 
 
 ## Neon bilan ishlash
 
-1. neon.tech da bepul hisob yarating va bitta loyiha oching.
-2. Connection string'ni oling (odatda `postgresql://...`).
-3. `.env` faylga `DATABASE_URL` sifatida yozing.
-4. Migratsiyalarni ishga tushiring:
+Eng tez yo'l: Vercel marketplace orqali Neon o'rnatish. Bazani Vercel hodisalarida
+bo'ladi va `DATABASE_URL` avtomatik qo'yiladi.
 
-       npm run db:migrate
-       npm run db:seed
+    npm i -g vercel
+    vercel login
+    vercel install neon --name klinikanavbat-db
+    npm run db:migrate
+    npm run db:seed
 
+Qo'lda ishga tushirish yo'li: neon.tech da bepul hisob yarating, connection string'ni
+oling (odatda `postgresql://...`) va `.env` faylga `DATABASE_URL` sifatida yozing.
 Supabase'dan foydalanilsa, connection string'ning oxiriga `?sslmode=require` qo'yiladi.
 
 ## Vercel ga deploy qilish
@@ -83,11 +97,12 @@ Supabase'dan foydalanilsa, connection string'ning oxiriga `?sslmode=require` qo'
 
 Deploy qilishdan oldin Vercel muhitida quyidagi o'zgaruvchilarni qo'ying:
 
-- `DATABASE_URL`
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
-- `ADMIN_SESSION_SECRET`
-- `NEXT_PUBLIC_SITE_URL` (deploy'dan keyin o'zgartiriladi)
+    vercel env add ADMIN_USERNAME --value "admin" --environment production,preview,development
+    vercel env add ADMIN_PASSWORD --value "parol" --environment production,preview,development
+    vercel env add ADMIN_SESSION_SECRET --value "uzun-tasodifiy-matn" --environment production,preview,development
+    vercel env add NEXT_PUBLIC_SITE_URL --value "https://klinikanavbat.vercel.app" --environment production,preview,development
+
+`DATABASE_URL` Neon integratsiyasi orqali o'zi qo'yiladi.
 
 Migratsiyalarni bir marta production bazada ishga tushiring:
 
