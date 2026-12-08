@@ -44,4 +44,7 @@ next-env.d.ts
 
 # local preview server log
 /.preview.log
+
+# vercel cli output
+/.vercel-deploy.log
 .env*
